@@ -1,206 +1,394 @@
-# The MIT License (MIT)
-#
-# Copyright (c) 2022-2024 Yegor Bugayenko
-#
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
-#
-# The above copyright notice and this permission notice shall be included
-# in all copies or substantial portions of the Software.
-#
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
-
++architect yegor256@gmail.com
++alias eo3.assert
 +alias eo3.max
 +alias eo3.min
++home https://github.com/yegor256/eo3-programs
 +package eo3.head
-+version 0.0.0
++spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
++spdx SPDX-License-Identifier: MIT
++version 0.0.1
 
-# This object is an abstraction of a "Ring Buffer" that may receive input
-# from one side and be read from the other side, rolling over when the
-# end of the buffer is reached.
-#
-# The object is immutable (as all objects in EO), but the piece of memory
-# that it encapsulates (the `block` attribute) is volatile: it may change
-# its content and its size too.
-[block start length] > ring-buffer
-  # The content of it.
-  content > @
+[memory offset count] > ring-buffer
+  memory > block
+  offset > start
+  count > length
+  content. > @
+    ring-buffer block start length
 
-  # Create an empty buffer on top of an existing
-  # memory block, which is provided as the only argument.
-  # It doesn't matter how big is the memory block, here
-  # we just assume that the ring buffer will use it, starting
-  # from the first byte.
   [m] > empty
     ring-buffer > @
       m
       0
       0
 
-  # Returns TRUE if there are no bytes in the buffer. This
-  # doesn't mean that the size of the memory block is zero.
-  # Instead, it means that there are no valuable data in the
-  # memory block at the moment.
-  [] > is-empty
-    length.eq 0 > @
+  [^] > is-empty
+    ^.length.eq 0 > @
 
-  # Returns the position of the byte where the next writing
-  # must start. For example,
-  # there are 10 content bytes in the buffer, the start
-  # is at the 20th position, while the size
-  # of the block is 25 bytes. The `cursor` would be at the 6th
-  # position.
-  #
-  # If the buffer is full, the cursor will point to the byte
-  # that contains the data! Be careful, don't write there! Instead,
-  # increase the size of the `block` first.
-  [] > cursor
+  [^] > cursor
     if. > @
-      length.eq 0
-      start
+      ^.length.eq 0
+      ^.start
       mod.
-        QQ.math.real
-          start.plus length
-        block.size
+        ^.start.plus ^.length
+        ^.block.size
 
-  # Returns TRUE if the tail of the buffer is ahead of its head,
-  # which is a normal situation. For example, the size of the
-  # buffer is 10 (the sie of the memory block that it encapsulates),
-  # its head is at the 8th position and the length of the content
-  # is five bytes. In this situation, the `currsor` of the buffer (the
-  # position of the first empty byte) would be at the 3rd byte
-  # (if we start counting from zero).
-  [] > is-flipped
+  [^] > is-flipped
     gt. > @
-      start.plus length
-      block.size
+      ^.start.plus ^.length
+      ^.block.size
 
-  # Return a new ring buffer, with a piece of data removed
-  # from the head. The block doesn't change, just the position
-  # of the internal pointers move, thus getting rid of the
-  # necessary head of the text.
-  [dec] > beheaded
-    seq > @
-      *
-        if.
-          dec.lt 0
-          error
-            QQ.txt.sprintf
-              "Can't use %d in beheaded, it's a negative number"
-              * dec
-          true
-        if.
-          dec.gt length
-          error
-            QQ.txt.sprintf
-              "Can't use %d in beheaded, it's larger than the length %d"
-              * dec length
-          true
-        ring-buffer
-          block
-          mod.
-            QQ.math.real
-              start.plus dec
-            block.size
-          length.minus dec
+  [^ dec] > beheaded
+    seq * > @
+      if.
+        dec.lt 0
+        T
+          printf.
+            "Can't use %d in beheaded, it's a negative number"
+            *
+              dec
+        true
+      if.
+        dec.gt ^.length
+        T
+          printf.
+            "Can't use %d in beheaded, it's larger than the length %d"
+            * dec ^.length
+        true
+      ring-buffer
+        ^.block
+        mod.
+          ^.start.plus dec
+          ^.block.size
+        ^.length.minus dec
 
-  # Returns the content of the buffer, as a straight
-  # chain of bytes. The buffer may have two pieces of data,
-  # where the first part is the head and the second is the
-  # tail, located in the opposite order inside the memory
-  # block. Here, we concatenate them and return.
-  [] > content
+  [^] > content
     as-bytes. > @
       if.
-        is-flipped
+        ^.is-flipped
         concat.
-          block.slice
-            start
-            block.size.minus start
-          block.slice
+          ^.block.slice
+            ^.start
+            ^.block.size.minus ^.start
+          ^.block.slice
             0
-            cursor
-        block.slice start length
+            ^.cursor
+        ^.block.slice ^.start ^.length
 
-  # Makes it large enough to fit this number of bytes. Here,
-  # we return a new buffer that encapsulates the same block,
-  # but resized if necessary. The block is not only being resized,
-  # but the data parts it contains are moved to the right
-  # locations. Even if the `size` is smaller than the current
-  # size of the buffer, the buffer will be resized to fit the data.
-  [size] > fit
-    seq > @
-      *
-        if.
-          lte.
-            size
-            block.size
-          true
-          seq
-            *
-              block.size > before!
-              is-flipped > flipped!
-              cursor > c!
-              block.resized size
-              if.
-                flipped.as-bool
-                seq
-                  *
-                    min > tail
-                      block.size.minus before
-                      c.as-number
-                    block.copy 0 before tail
-                    block.copy
-                      tail
-                      0
-                      max
-                        0
-                        c.as-number.minus tail
-                true
-        ring-buffer block start length
-
-  # Make a new ring buffer, encapsulating the same memory
-  # block, but with an added tail.
-  [data] > with
-    seq > @
-      *
-        if.
-          is-flipped.
-            fit
-              data.size.plus length
-          block.write cursor data
-          seq
-            *
-              write.
-                block
-                cursor
-                data.slice
-                  0
-                  min
-                    data.size
-                    block.size.minus cursor
-              write.
-                block
+  [^ size] > fit
+    seq * > @
+      if.
+        lte.
+          size
+          ^.block.size
+        true
+        seq *
+          ^.block.size > before!
+          ^.is-flipped > flipped!
+          ^.cursor > c!
+          ^.block.resized size
+          if.
+            flipped.as-bool
+            seq *
+              min > tail
+                ^.block.size.minus before.as-number
+                c.as-number
+              ^.block.copy 0 before.as-number tail.as-number
+              ^.block.copy
+                tail.as-number
                 0
-                data.slice
-                  min
-                    data.size
-                    block.size.minus cursor
-                  max
-                    0
-                    data.size.minus
-                      block.size.minus cursor
-        ring-buffer
-          block
-          start
-          length.plus data.size
+                max
+                  0
+                  c.as-number.minus tail
+            true
+      ring-buffer ^.block ^.start ^.length
+
+  [^ data] > with
+    seq * > @
+      if.
+        is-flipped.
+          ^.fit
+            data.size.plus ^.length
+        ^.block.write ^.cursor data
+        seq *
+          write.
+            ^.block
+            ^.cursor
+            data.slice
+              0
+              min
+                data.size
+                ^.block.size.minus ^.cursor
+          write.
+            ^.block
+            0
+            data.slice
+              min
+                data.size
+                ^.block.size.minus ^.cursor
+              max
+                0
+                data.size.minus
+                  ^.block.size.minus ^.cursor
+      ring-buffer
+        ^.block
+        ^.start
+        ^.length.plus data.size
+
+  [] +> says-empty-is-empty
+    malloc.of > @
+      200
+      [m]
+        is-empty. > @
+          ring-buffer.empty m
+
+  [] +> says-empty-is-not-flipped
+    malloc.of > @
+      33
+      [m]
+        not. > @
+          is-flipped.
+            ring-buffer.empty m
+
+  [] +> says-full-buffer-is-not-flipped
+    malloc.of > @
+      5
+      [m]
+        not. > @
+          is-flipped.
+            with.
+              ring-buffer.empty m
+              "hello"
+
+  [] +> says-beheaded-buffer-is-not-flipped
+    malloc.of > @
+      12
+      [m]
+        not. > @
+          is-flipped.
+            beheaded.
+              with.
+                ring-buffer.empty m
+                "hello, dude"
+              3
+
+  [] +> says-cursor-in-full-buffer-points-to-start
+    malloc.of > @
+      9
+      [m]
+        assert > @
+          0
+          cursor.
+            with.
+              ring-buffer.empty m
+              "some text"
+
+  [] +> says-cursor-points-to-start-in-beheaded-buffer
+    malloc.of > @
+      7
+      [m]
+        assert > @
+          0
+          cursor.
+            beheaded.
+              with.
+                ring-buffer.empty m
+                "just me"
+              3
+
+  [] +> says-cursor-of-empty
+    malloc.of > @
+      42
+      [m]
+        assert > @
+          0
+          cursor.
+            ring-buffer.empty m
+
+  [] +> says-cursor-of-non-empty
+    malloc.of > @
+      42
+      [m]
+        assert > @
+          5
+          cursor.
+            with.
+              ring-buffer.empty m
+              "hello".as-bytes
+
+  [] +> builds-content-of-empty
+    malloc.of > @
+      17
+      [m]
+        assert > @
+          0
+          size.
+            content.
+              ring-buffer.empty m
+
+  [] +> makes-simple-with
+    malloc.of > @
+      42
+      [m]
+        assert > @
+          5
+          size.
+            content.
+              with.
+                ring-buffer.empty m
+                "hello".as-bytes
+
+  [] +> makes-buffer-full
+    malloc.of > @
+      1
+      [m]
+        assert > @
+          48
+          size.
+            content.
+              with.
+                with.
+                  with.
+                    ring-buffer.empty m
+                    "0123456789abcdef".as-bytes
+                  "0123456789abcdef".as-bytes
+                "0123456789abcdef".as-bytes
+
+  [] +> makes-simple-double-with
+    malloc.of > @
+      42
+      [m]
+        assert > @
+          "hello, world!"
+          string
+            content.
+              with.
+                with.
+                  ring-buffer.empty m
+                  "hello".as-bytes
+                ", world!".as-bytes
+
+  [] +> makes-with-flipping
+    malloc.of > @
+      12
+      [m]
+        assert > @
+          10
+          size.
+            content.
+              with.
+                ring-buffer m 8 6
+                "abcd".as-bytes
+
+  [] +> makes-simple-empty-with
+    malloc.empty > @
+      [m]
+        assert > @
+          5
+          size.
+            content.
+              with.
+                ring-buffer.empty m
+                "hello".as-bytes
+
+  [] +> makes-simple-beheaded
+    malloc.of > @
+      42
+      [m]
+        assert > @
+          "llo, world!"
+          content.
+            beheaded.
+              with.
+                ring-buffer.empty m
+                "hello, world!".as-bytes
+              2
+
+  [] +> makes-non-flipped-buffer-fit
+    malloc.of > @
+      10
+      [m]
+        assert > @
+          "one two"
+          content.
+            fit.
+              with.
+                ring-buffer.empty m
+                "one two".as-bytes
+              20
+
+  [] +> makes-flipped-buffer-fit
+    malloc.of > @
+      10
+      [m]
+        assert > @
+          "rt text tail"
+          content.
+            fit.
+              with.
+                beheaded.
+                  with.
+                    ring-buffer.empty m
+                    "short text".as-bytes
+                  3
+                " tail"
+              20
+
+  [] +> enlarges-flipped-buffer
+    malloc.of > @
+      9
+      [m]
+        assert > @
+          "thingss that work"
+          content.
+            with.
+              with.
+                beheaded.
+                  with.
+                    ring-buffer.empty m
+                    "something".as-bytes
+                  4
+                "ss"
+              " that work"
+
+  [] +> makes-flip-after-beheading
+    malloc.of > @
+      13
+      [m]
+        assert > @
+          " world!ABCDEF"
+          content.
+            with.
+              beheaded.
+                with.
+                  ring-buffer.empty m
+                  "hello, world!".as-bytes
+                6
+              "ABCDEF"
+
+  [] +> makes-with-and-reads
+    malloc.empty > @
+      [m]
+        assert > @
+          "John Malkovich"
+          string
+            content.
+              with.
+                with.
+                  with.
+                    ring-buffer.empty m
+                    "John".as-bytes
+                  " ".as-bytes
+                "Malkovich".as-bytes
+
+  [] +> makes-cuts-off-head
+    malloc.empty > @
+      [m]
+        assert > @
+          "Lebowski"
+          string
+            content.
+              beheaded.
+                with.
+                  ring-buffer.empty m
+                  "Jeff Lebowski".as-bytes
+                5

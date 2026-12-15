@@ -1,47 +1,72 @@
-# The MIT License (MIT)
-#
-# Copyright (c) 2022-2024 Yegor Bugayenko
-#
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
-#
-# The above copyright notice and this permission notice shall be included
-# in all copies or substantial portions of the Software.
-#
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
-
++architect yegor256@gmail.com
++alias eo3.assert
++home https://github.com/yegor256/eo3-programs
 +package eo3.parsing-lines
-+version 0.0.0
++spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
++spdx SPDX-License-Identifier: MIT
++version 0.0.1
 
-# Piece of text in a fixed-width box. If the text is larger
-# than the width provided, it will make it shorter and will
-# add ellipsis at the end.
 [txt width] > fixed
   if. > @
     txt.length.gt width
-    QQ.txt.sprintf
-      "%s..."
-      *
-        txt.slice
-          0
-          width.minus 3
+    chained.
+      slice.
+        txt
+        0
+        width.minus 3
+      * "..."
     if.
       txt.length.lt width
       chained.
-        QQ.txt.text
-          txt
-        repeated.
-          QQ.txt.text
+        txt
+        *
+          repeated.
             " "
-          width.minus txt.length
+            width.minus txt.length
       txt
+
+  [] +> makes-text-shorter
+    assert > @
+      "Михаил Афанась..."
+      fixed
+        "Михаил Афанасьевич"
+        17
+
+  [] +> makes-text-longer
+    assert > @
+      "Булгаков    "
+      fixed
+        "Булгаков"
+        12
+
+  [] +> keeps-text-same-size
+    assert > @
+      "Дюма"
+      fixed
+        "Дюма"
+        4
+
+  [] +> makes-empty-text-longer
+    assert > @
+      "    "
+      fixed
+        ""
+        4
+
+  [] +> formats-different-cases
+    each. > @
+      *
+        *
+          "Oscar Fingal O'ls..."
+          "Oscar Fingal O'ls Wilde"
+          20
+        *
+          "Мих..."
+          "Михаил Афанасьевич Булгаков"
+          6
+      [case]
+        assert > @
+          case.at 0
+          fixed
+            case.at 1
+            case.at 2

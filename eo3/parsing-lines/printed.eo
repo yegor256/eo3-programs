@@ -1,65 +1,55 @@
-# The MIT License (MIT)
-#
-# Copyright (c) 2022-2024 Yegor Bugayenko
-#
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
-#
-# The above copyright notice and this permission notice shall be included
-# in all copies or substantial portions of the Software.
-#
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
-
++architect yegor256@gmail.com
++alias eo3.assert
 +alias eo3.head.index-of-byte
 +alias eo3.log
 +alias eo3.magenta
-+alias eo3.parsing-lines.tabular
++alias eo3.head.ring-buffer
++home https://github.com/yegor256/eo3-programs
 +package eo3.parsing-lines
-+version 0.0.0
++spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
++spdx SPDX-License-Identifier: MIT
++version 0.0.1
 
-# Prints the next available line from the `ring` and remove it
-# from there by beheading the buffer. Returns a new buffer,
-# without the line just
-# printed and removed. If there is no such line available for
-# printing, the same `ring` is returned.
 [ring] > printed
-  as-number. > tail
-    index-of-byte > tail-as-bytes!
-      ring.content
-      0A-
   if. > @
     tail.lt 0
     ring
-    seq
-      *
-        log
-          "line: \"%s\""
-          *
-            ring.content.slice
-              0
-              tail
-          true
-        QQ.io.stdout
-          magenta
-            QQ.txt.sprintf
-              "%s\n"
-              *
-                tabular
-                  string
-                    ring.content.slice
-                      0
-                      tail
-                  * 20 24 5
-        beheaded.
-          ring
-          tail.plus 1
+    seq *
+      log
+        "%s"
+        *
+          chained.
+            "line: \""
+            *
+              ring.content.slice
+                0
+                tail
+              "\""
+        true
+      stdout
+        magenta
+          chained.
+            tabular
+              string
+                ring.content.slice
+                  0
+                  tail
+              * 20 24 5
+            * "\n"
+      beheaded.
+        ring
+        tail.plus 1
+  as-number. > tail
+    index-of-byte > raw!
+      ring.content
+      0A-
+
+  [] +> prints-single-line
+    assert > @
+      "world!"
+      malloc.empty
+        [m] >>
+          printed > @
+            with.
+              ring-buffer.empty m
+              "hello\nworld!"

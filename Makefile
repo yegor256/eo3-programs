@@ -1,39 +1,22 @@
-# The MIT License (MIT)
-#
-# Copyright (c) 2022-2024 Yegor Bugayenko
-#
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
-#
-# The above copyright notice and this permission notice shall be included
-# in all copies or substantial portions of the Software.
-#
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
+# SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
+# SPDX-License-Identifier: MIT
 
-EO_VERSION=1.0-SNAPSHOT
-HOME_VERSION=0.49.2
-EOC_VERSION=0.28.0
+EO_VERSION=0.63.3
+HOME_VERSION=0.63.6
+EOC_VERSION=0.38.0
 
-.PHONY: test link install clean
+.PHONY: test link install clean all
 .SHELLFLAGS := -e -o pipefail -c
 .ONESHELL:
 SHELL := bash
+# Keep the existing --easy policy with the renamed EO property.
+export MAVEN_ARGS += -Deo.lint.strict=false
 
 EO = $(shell find eo3 -type f -name '*.eo')
 JAR = .eoc/eoc.jar
 PROGRAMS = $(shell find eo3 -mindepth 1 -maxdepth 1 -type d -exec basename {} \;)
 EXITS = $(shell echo $(PROGRAMS) | awk '{for(i=1;i<=NF;i++) $$i=".exits/"$$i".txt"}1')
-OPTS = --easy --no-color --batch "--parser=$(EO_VERSION)" "--home-tag=$(HOME_VERSION)"
+OPTS = --easy --no-color --batch --pin "$(EOC_VERSION)" --parser "$(EO_VERSION)" --home-tag "$(HOME_VERSION)"
 
 all: .passed.txt $(EXITS)
 
@@ -41,15 +24,17 @@ test: .passed.txt
 
 $(JAR): $(EO) Makefile
 	eoc $(OPTS) link
-	eoc $(OPTS) --alone phi
 
-.passed.txt: $(JAR) Makefile
-	eoc $(OPTS) --alone --verbose test --heap=1G --stack=256M
+.passed.txt: $(JAR)
+	eoc $(OPTS) --alone test --heap=1G --stack=256M
 	echo "$$?" > "$@"
 
-.exits/%.txt: eo3/% $(JAR) Makefile
+.run/%: eo3/% $(JAR)
+	java -Xmx1G -Xss256M -jar $(JAR) "eo3.$$(basename "$<").program"
+
+.exits/%.txt: eo3/% $(JAR)
 	mkdir -p .exits
-	eoc $(OPTS) --alone dataize --heap=1G --stack=256M "eo3.$$(basename "$<").program"
+	echo 'Jeff' | java -Xmx1G -Xss256M -jar $(JAR) "eo3.$$(basename "$<").program"
 	echo "$$?" > "$@"
 
 install:
@@ -57,5 +42,4 @@ install:
 
 clean:
 	eoc clean
-	rm -rf .exits
-	rm -rf .passes
+	git clean -fdX
