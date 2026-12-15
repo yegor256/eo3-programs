@@ -1,5 +1,6 @@
++architect yegor256@gmail.com
 +home https://github.com/yegor256/eo3-programs
-+package eo3.parsing-lines
++package eo3
 +spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.1
@@ -8,15 +9,15 @@
   if. > @
     expected.eq actual
     true
-    error
+    T
       if.
         and.
           expected.as-bytes.size.eq actual.as-bytes.size
           expected.as-bytes.size.eq 8
-        string.printf
+        printf.
           "Expected %d but received %d"
           * expected actual
-        string.printf
+        printf.
           "Expected \"%s\" but received \"%s\""
           * expected actual
 

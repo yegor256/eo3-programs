@@ -1,18 +1,18 @@
++architect yegor256@gmail.com
++package eo3.head
 +home https://github.com/yegor256/eo3-programs
-+package eo3.parsing-lines
 +spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.1
 
-[a b] > min
-  if. > @
-    a.gt b
-    b
-    a
+[o] > lie
+  o > @
 
-  [] +> selects-smaller-of-two-numbers
-    eq. > @
-      min
-        3
-        5
-      3
+  [left right] > if
+    right > @
+
+  [x] > and
+    false > @
+
+  [x] > or
+    x > @

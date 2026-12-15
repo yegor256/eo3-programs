@@ -1,6 +1,7 @@
-+alias eo3.parsing-lines.assert
++architect yegor256@gmail.com
++alias eo3.assert
 +home https://github.com/yegor256/eo3-programs
-+package eo3.parsing-lines
++package eo3.head
 +spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.1

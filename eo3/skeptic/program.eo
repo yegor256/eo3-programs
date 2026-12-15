@@ -1,5 +1,5 @@
++architect yegor256@gmail.com
 +alias eo3.howdy.greeting
-+alias eo3.skeptic.human
 +home https://github.com/yegor256/eo3-programs
 +package eo3.skeptic
 +spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko

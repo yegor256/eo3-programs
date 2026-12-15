@@ -1,3 +1,4 @@
++architect yegor256@gmail.com
 +home https://github.com/yegor256/eo3-programs
 +package eo3.paranoid
 +spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
@@ -7,12 +8,14 @@
 
 [out human] > greeting
   out > @
-    string.printf *1
-      "Hello, %s!?\n"
-      if.
-        n.eq "Walter"
-        error "You't can enter!"
-        n
+    chained.
+      "Hello, "
+      *
+        if.
+          n.eq "Walter"
+          T "You't can enter!"
+          n
+        "!?\n"
   human.name > n!
 
   [] +> formats-name-for-non-blocked-human

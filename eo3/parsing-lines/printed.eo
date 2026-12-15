@@ -1,9 +1,9 @@
-+alias eo3.parsing-lines.assert
-+alias eo3.parsing-lines.index-of-byte
-+alias eo3.parsing-lines.log
-+alias eo3.parsing-lines.magenta
-+alias eo3.parsing-lines.ring-buffer
-+alias eo3.parsing-lines.tabular
++architect yegor256@gmail.com
++alias eo3.assert
++alias eo3.head.index-of-byte
++alias eo3.log
++alias eo3.magenta
++alias eo3.head.ring-buffer
 +home https://github.com/yegor256/eo3-programs
 +package eo3.parsing-lines
 +spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
@@ -16,22 +16,26 @@
     ring
     seq *
       log
-        "line: \"%s\""
+        "%s"
         *
-          ring.content.slice
-            0
-            tail
+          chained.
+            "line: \""
+            *
+              ring.content.slice
+                0
+                tail
+              "\""
         true
       stdout
         magenta
-          string.printf *1
-            "%s\n"
+          chained.
             tabular
               string
                 ring.content.slice
                   0
                   tail
               * 20 24 5
+            * "\n"
       beheaded.
         ring
         tail.plus 1

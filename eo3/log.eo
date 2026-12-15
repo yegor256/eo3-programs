@@ -1,0 +1,38 @@
++architect yegor256@gmail.com
++home https://github.com/yegor256/eo3-programs
++package eo3
++spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
++spdx SPDX-License-Identifier: MIT
++version 0.0.1
+
+[fmt args kid] > log
+  seq * > @
+    stdout
+      magenta
+        chained.
+          "\033[90m"
+          *
+            if.
+              and.
+                fmt.eq "%s"
+                args.length.eq 1
+              args.head
+              printf.
+                fmt
+                args
+            "\033[0m\n"
+    kid
+
+  [] +> prints-to-console
+    assert > @
+      log
+        "Hello, world!"
+        *
+        true
+      true
+
+  [fmt args] > it
+    log > @
+      fmt
+      args
+      true

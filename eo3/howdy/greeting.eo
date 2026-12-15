@@ -1,3 +1,4 @@
++architect yegor256@gmail.com
 +home https://github.com/yegor256/eo3-programs
 +package eo3.howdy
 +spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
@@ -7,9 +8,13 @@
 
 [out human] > greeting
   out > @
-    string.printf *1
-      "Hello, %s!\nHowdy, %1$s!?\n"
-      human.name
+    chained.
+      "Hello, "
+      *
+        human.name
+        "!\nHowdy, "
+        human.name
+        "!?\n"
 
   [] +> formats-name-into-hello-howdy-message
     eq. > @

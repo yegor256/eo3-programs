@@ -1,4 +1,4 @@
-+alias eo3.pardon.appellation
++architect yegor256@gmail.com
 +home https://github.com/yegor256/eo3-programs
 +package eo3.pardon
 +spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
@@ -9,15 +9,15 @@
 [in out] > human
   malloc.of > name!
     100
-    [m] >>
+    [^ m] >>
       seq * > @
         m.put 0
         while
-          [i] >>
+          [^ i] >>
             seq * > @
-              m.write 0 a.size
-              m.write 8 a
+              ^.m.write 0 a.size
+              ^.m.write 8 a
               a.eq ""
-            appellation in out > a!
-          [i] >>
-            m.read 8 (m.read 0 8) > @
+            appellation ^.^.in ^.^.out > a!
+          [^ i] >>
+            ^.m.read 8 (^.m.read 0 8) > @

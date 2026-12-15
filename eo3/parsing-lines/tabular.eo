@@ -1,5 +1,5 @@
-+alias eo3.parsing-lines.assert
-+alias eo3.parsing-lines.fixed
++architect yegor256@gmail.com
++alias eo3.assert
 +home https://github.com/yegor256/eo3-programs
 +package eo3.parsing-lines
 +spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
@@ -10,14 +10,14 @@
   joined. > @
     " "
     mappedi.
-      list.
-        split.
-          line
-          ","
-      [p i] >>
+      split.
+        line
+        ","
+      [^ p i] >>
         fixed > @
           p
-          widths.at i
+          as-number.
+            ^.widths.at i.as-number
 
   [] +> prints-simple-line
     assert > @

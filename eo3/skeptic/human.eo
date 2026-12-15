@@ -1,5 +1,6 @@
++architect yegor256@gmail.com
 +alias eo3.pardon.appellation
-+alias eo3.parsing-lines.assert
++alias eo3.assert
 +alias eo3.hello.fake-stdin
 +alias eo3.hello.fake-stdout
 +home https://github.com/yegor256/eo3-programs

@@ -1,4 +1,5 @@
-+alias eo3.parsing-lines.assert
++architect yegor256@gmail.com
++alias eo3.assert
 +home https://github.com/yegor256/eo3-programs
 +package eo3.parsing-lines
 +spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
@@ -8,12 +9,12 @@
 [txt width] > fixed
   if. > @
     txt.length.gt width
-    string.printf *1
-      "%s..."
+    chained.
       slice.
         txt
         0
         width.minus 3
+      * "..."
     if.
       txt.length.lt width
       chained.
@@ -54,16 +55,15 @@
 
   [] +> formats-different-cases
     each. > @
-      list.
+      *
         *
-          *
-            "Oscar Fingal O'ls..."
-            "Oscar Fingal O'ls Wilde"
-            20
-          *
-            "Мих..."
-            "Михаил Афанасьевич Булгаков"
-            6
+          "Oscar Fingal O'ls..."
+          "Oscar Fingal O'ls Wilde"
+          20
+        *
+          "Мих..."
+          "Михаил Афанасьевич Булгаков"
+          6
       [case]
         assert > @
           case.at 0

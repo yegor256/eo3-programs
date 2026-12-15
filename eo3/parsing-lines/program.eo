@@ -1,6 +1,6 @@
-+alias eo3.parsing-lines.consumed
-+alias eo3.parsing-lines.printed
-+alias eo3.parsing-lines.ring-buffer
++architect yegor256@gmail.com
++alias eo3.log
++alias eo3.head.ring-buffer
 +home https://github.com/yegor256/eo3-programs
 +package eo3.parsing-lines
 +spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
@@ -12,10 +12,11 @@
   malloc.empty > @
     [m] >>
       open. > @
-        fs.file "eo3/parsing-lines/input.txt"
+        file "eo3/parsing-lines/input.txt"
         "r"
-        [f] >>
+        [^ f] >>
           consumed > @
             f.read 10
-            ring-buffer.empty m
+            ring-buffer.empty ^.m
             printed
+            log

@@ -1,0 +1,55 @@
++architect yegor256@gmail.com
++package eo3.head
++home https://github.com/yegor256/eo3-programs
++spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
++spdx SPDX-License-Identifier: MIT
++version 0.0.1
+
+[args] > program
+  malloc.empty > @
+    [^ m] >>
+      open. > @
+        file "eo3/head/input.txt"
+        "r"
+        [^ f] >>
+          unrec > @
+            ^.^.state
+              f
+              5
+              ring-buffer.empty ^.m
+            [^ s] >>
+              ^.^.^.next s > @
+
+  [^ source remaining buffer] > state
+    source > file
+    remaining > left
+    buffer > buf
+    [^ b] > fwd
+      ^.^.state ^.file ^.left b > @
+    [^ b] > cut
+      ^.^.state > @
+        ^.file
+        ^.left.minus 1
+        b
+
+  [^ s] > next
+    seq * > @
+      s.file.read 24 > p
+      s.buf.with p > n
+      index-of-byte n.content 0A- > idx
+      if.
+        idx.lt 0
+        if.
+          p.size.eq 0
+          false
+          truth
+            s.fwd n
+        seq *
+          stdout
+            n.content.slice
+              0
+              idx.plus 1
+          truth
+            s.cut
+              n.beheaded
+                idx.plus 1

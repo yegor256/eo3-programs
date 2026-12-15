@@ -1,14 +1,19 @@
-+alias eo3.parsing-lines.assert
-+alias eo3.parsing-lines.max
-+alias eo3.parsing-lines.min
++architect yegor256@gmail.com
++alias eo3.assert
++alias eo3.max
++alias eo3.min
 +home https://github.com/yegor256/eo3-programs
-+package eo3.parsing-lines
++package eo3.head
 +spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
 +spdx SPDX-License-Identifier: MIT
 +version 0.0.1
 
-[block start length] > ring-buffer
-  content > @
+[memory offset count] > ring-buffer
+  memory > block
+  offset > start
+  count > length
+  content. > @
+    ring-buffer block start length
 
   [m] > empty
     ring-buffer > @
@@ -16,102 +21,118 @@
       0
       0
 
-  [] > is-empty
-    length.eq 0 > @
+  [^] > is-empty
+    ^.length.eq 0 > @
 
-  [] > cursor
+  [^] > cursor
     if. > @
-      length.eq 0
-      start
+      ^.length.eq 0
+      ^.start
       mod.
-        start.plus length
-        block.size
+        ^.start.plus ^.length
+        ^.block.size
 
-  [] > is-flipped
+  [^] > is-flipped
     gt. > @
-      start.plus length
-      block.size
+      ^.start.plus ^.length
+      ^.block.size
 
-  [dec] > beheaded
-    ring-buffer > @
-      block
-      mod.
-        start.plus dec
-        block.size
-      length.minus dec
+  [^ dec] > beheaded
+    seq * > @
+      if.
+        dec.lt 0
+        T
+          printf.
+            "Can't use %d in beheaded, it's a negative number"
+            *
+              dec
+        true
+      if.
+        dec.gt ^.length
+        T
+          printf.
+            "Can't use %d in beheaded, it's larger than the length %d"
+            * dec ^.length
+        true
+      ring-buffer
+        ^.block
+        mod.
+          ^.start.plus dec
+          ^.block.size
+        ^.length.minus dec
 
-  [] > content
+  [^] > content
     as-bytes. > @
       if.
-        is-flipped
+        ^.is-flipped
         concat.
-          block.slice
-            start
-            block.size.minus start
-          block.slice
+          ^.block.slice
+            ^.start
+            ^.block.size.minus ^.start
+          ^.block.slice
             0
-            cursor
-        block.slice start length
+            ^.cursor
+        ^.block.slice ^.start ^.length
 
-  [size] > fit
+  [^ size] > fit
     seq * > @
       if.
         lte.
           size
-          block.size
+          ^.block.size
         true
         seq *
-          block.size > before!
-          is-flipped > flipped!
-          cursor > c!
-          block.resized size
+          ^.block.size > before!
+          ^.is-flipped > flipped!
+          ^.cursor > c!
+          ^.block.resized size
           if.
             flipped.as-bool
             seq *
               min > tail
-                block.size.minus before
+                ^.block.size.minus before.as-number
                 c.as-number
-              block.copy 0 before tail
-              block.copy
-                tail
+              ^.block.copy 0 before.as-number tail.as-number
+              ^.block.copy
+                tail.as-number
                 0
                 max
                   0
                   c.as-number.minus tail
             true
-      ring-buffer block start length
+      ring-buffer ^.block ^.start ^.length
 
-  [data] > with
+  [^ data] > with
     seq * > @
       if.
         is-flipped.
-          fit
-            data.size.plus length
-        block.write cursor data
+          ^.fit
+            data.size.plus ^.length
+        ^.block.write ^.cursor data
         seq *
           write.
-            block
-            cursor
+            ^.block
+            ^.cursor
             data.slice
               0
               min
                 data.size
-                block.size.minus cursor
+                ^.block.size.minus ^.cursor
           write.
-            block
+            ^.block
             0
             data.slice
               min
                 data.size
-                block.size.minus cursor
+                ^.block.size.minus ^.cursor
               max
                 0
                 data.size.minus
-                  block.size.minus cursor
+                  ^.block.size.minus ^.cursor
       ring-buffer
-        block
-        start
-        length.plus data.size
+        ^.block
+        ^.start
+        ^.length.plus data.size
 
   [] +> says-empty-is-empty
     malloc.of > @

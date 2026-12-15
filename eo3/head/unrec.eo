@@ -1,0 +1,36 @@
++architect yegor256@gmail.com
++alias eo3.assert
++package eo3.head
++home https://github.com/yegor256/eo3-programs
++spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
++spdx SPDX-License-Identifier: MIT
++version 0.0.1
+
+[item fun] > unrec
+  fun item > ret
+  if. > @
+    ret
+    unrec
+      ret
+      fun
+    ret
+
+  [] +> iterates-one-step
+    assert > @
+      42
+      unrec
+        42
+        [i]
+          lie i > @
+
+  [] +> iterates-a-few-steps
+    assert > @
+      0
+      unrec
+        10
+        [i]
+          if. > @
+            i.eq 0
+            lie i
+            truth
+              i.minus 1

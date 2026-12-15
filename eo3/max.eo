@@ -1,0 +1,19 @@
++architect yegor256@gmail.com
++home https://github.com/yegor256/eo3-programs
++package eo3
++spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
++spdx SPDX-License-Identifier: MIT
++version 0.0.1
+
+[a b] > max
+  if. > @
+    b.gt a
+    b
+    a
+
+  [] +> selects-larger-of-two-numbers
+    eq. > @
+      max
+        3
+        5
+      5

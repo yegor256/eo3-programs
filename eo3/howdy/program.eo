@@ -1,5 +1,4 @@
-+alias eo3.howdy.greeting
-+alias eo3.howdy.human
++architect yegor256@gmail.com
 +home https://github.com/yegor256/eo3-programs
 +package eo3.howdy
 +spdx SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko

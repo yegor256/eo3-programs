@@ -1,3 +1,4 @@
++architect yegor256@gmail.com
 +alias eo3.pardon.appellation
 +home https://github.com/yegor256/eo3-programs
 +package eo3.fit
@@ -9,13 +10,10 @@
 [in out] > human
   malloc.of > name!
     6
-    [m] >>
+    [^ m] >>
       seq * > @
-        try
-          [] >>
-            m.put a > @
-          [e] >>
-            m.put "noname" > @
-          true
+        recovered
+          m.put a
+          m.put "noname"
         m.get
-      appellation in out > a!
+      appellation ^.in ^.out > a!

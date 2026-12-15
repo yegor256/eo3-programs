@@ -1,14 +1,16 @@
 # SPDX-FileCopyrightText: Copyright (c) 2022-2026 Yegor Bugayenko
 # SPDX-License-Identifier: MIT
 
-EO_VERSION=0.62.0
-HOME_VERSION=$(EO_VERSION)
-EOC_VERSION=0.37.0
+EO_VERSION=0.63.3
+HOME_VERSION=0.63.6
+EOC_VERSION=0.38.0
 
 .PHONY: test link install clean all
 .SHELLFLAGS := -e -o pipefail -c
 .ONESHELL:
 SHELL := bash
+# Keep the existing --easy policy with the renamed EO property.
+export MAVEN_ARGS += -Deo.lint.strict=false
 
 EO = $(shell find eo3 -type f -name '*.eo')
 JAR = .eoc/eoc.jar
@@ -20,7 +22,7 @@ all: .passed.txt $(EXITS)
 
 test: .passed.txt
 
-$(JAR): $(EO)
+$(JAR): $(EO) Makefile
 	eoc $(OPTS) link
 
 .passed.txt: $(JAR)
@@ -28,11 +30,11 @@ $(JAR): $(EO)
 	echo "$$?" > "$@"
 
 .run/%: eo3/% $(JAR)
-	eoc $(OPTS) --alone dataize --heap=1G --stack=256M "eo3.$$(basename "$<").program"
+	java -Xmx1G -Xss256M -jar $(JAR) "eo3.$$(basename "$<").program"
 
 .exits/%.txt: eo3/% $(JAR)
 	mkdir -p .exits
-	echo 'Jeff' | eoc $(OPTS) --alone dataize --heap=1G --stack=256M "eo3.$$(basename "$<").program"
+	echo 'Jeff' | java -Xmx1G -Xss256M -jar $(JAR) "eo3.$$(basename "$<").program"
 	echo "$$?" > "$@"
 
 install:
